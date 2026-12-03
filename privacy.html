@@ -2,18 +2,24 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Elemental Survivors – Datenschutz / Privacy</title><link rel="stylesheet" href="style.css">
+<title>Element Survivor: Wardens – Datenschutz / Privacy</title><link rel="stylesheet" href="style.css">
 </head>
 <body><main>
-<nav><a href="index.html">Elemental Survivors</a><a href="terms.html">Nutzungsbedingungen</a><a href="support.html">Support</a><a href="impressum.html">Impressum</a></nav>
+<nav><a href="index.html">Element Survivor: Wardens</a><a href="terms.html">Nutzungsbedingungen</a><a href="support.html">Support</a><a href="impressum.html">Impressum</a></nav>
 <div class="lang"><a href="#de">Deutsch</a><a href="#en">English</a></div>
 
 <!--
-  Belege im Code (Stand 2026-11-12):
+  Belege im Code (Stand 2026-11-25):
   - Spielstand nur lokal (localStorage im WKWebView): src/main.ts readCharacter/persistProfile.
   - iCloud-Spielstand (NSUbiquitousKeyValueStore, nur Apple, kein eigener Server): Plugin CloudSave der iOS-Hülle.
   - Rangliste nur nach Eingabe eines Namens: src/ui/rangliste.ts (join/report/leave), Server „Elemental Survivors Leaderboard“
     src/server.ts (Tabellen players: id, name, token_hash, created_at; runs: Spielwerte). IP nur zur Drosselung im Speicher.
+  - Meilenstein-Zählung nur nach „Mitzählen“: Spiel src/game/milestone-count.ts und src/ui/milestone-count.ts
+    (POST /v1/count mit milestone, version, platform; credentials omit), Server src/server.ts count() und Tabelle
+    counts (day, milestone, version, platform, n). Der Dienst liest dabei weder IP noch Header.
+  - nginx-Vhost ohne Zugriffs- und Fehlerprotokoll (access_log off, error_log /dev/null; Ranglisten-Repo a626237,
+    5132851). IP nur im Arbeitsspeicher der Drosseln (nginx-Zone, Dienst höchstens eine Stunde). Die Zählroute liest
+    sie nicht (Ranglisten-Repo, handle() bekommt die Adresse nur als Funktion).
   - Käufe: StoreKit 2 auf dem Gerät, kein eigener Server: ios/App/App/StorePlugin.swift.
   - Keine Analyse-, Werbe- oder Crash-SDKs von Dritten.
 -->
@@ -21,13 +27,13 @@
 <section id="de">
 <h1>Datenschutzerklärung</h1>
 <p><a href="android.html#de">Zur Android-Fassung</a></p>
-<p class="muted">Stand: 17. November 2026</p>
+<p class="muted">Stand: 25. November 2026</p>
 
 <h2>Verantwortlicher</h2>
 <p>Marc Hammerschmidt<br>Karolingerstraße 9a<br>55283 Nierstein<br>Deutschland<br>E-Mail: <a href="mailto:support@3d-voxelia.com">support@3d-voxelia.com</a></p>
 
 <h2>Kurzfassung</h2>
-<p class="card">Elemental Survivors läuft ohne Konto, ohne Werbung und ohne Tracking. Dein Spielstand bleibt auf deinem Gerät und, wenn du iCloud nutzt, in deinem iCloud. Nur wer freiwillig an der Endlos-Rangliste teilnimmt, schickt einen selbst gewählten Namen und die Werte seiner Endlos-Runs an unseren Ranglisten-Server. Diesen Eintrag kannst du in der App jederzeit löschen.</p>
+<p class="card">Element Survivor: Wardens läuft ohne Konto, ohne Werbung und ohne Tracking. Dein Spielstand bleibt auf deinem Gerät und, wenn du iCloud nutzt, in deinem iCloud. Nur wer freiwillig an der Endlos-Rangliste teilnimmt, schickt einen selbst gewählten Namen und die Werte seiner Endlos-Runs an unseren Ranglisten-Server. Diesen Eintrag kannst du in der App jederzeit löschen. Nur wenn du zustimmst, meldet die App außerdem erreichte Meilensteine ohne Kennung an denselben Server; das kannst du in den Einstellungen jederzeit abschalten.</p>
 
 <h2>Welche Daten die App verarbeitet</h2>
 <h3>Spielstand auf dem Gerät</h3>
@@ -36,8 +42,10 @@
 <p>Ist iCloud auf deinem Gerät angemeldet, legt die App eine Kopie des Spielstands in deinem iCloud-Speicher ab, damit er nach einem Gerätewechsel oder einer Neuinstallation zurückkommt. Den Speicher betreibt Apple; wir haben keinen Zugriff darauf. Du schaltest das in den iPhone-Einstellungen unter Apple-Account → iCloud aus.</p>
 <h3>Endlos-Rangliste (freiwillig)</h3>
 <p>Erst wenn du in der Rangliste einen Namen einträgst, sendet die App Daten an unseren Server unter elemental.3d-voxelia.com: den gewählten Namen (3 bis 20 Zeichen, gern ein Fantasiename) und zu jedem Endlos-Run Stufe, gewählte Elemente und Pfad, überlebte Zeit, Schaden, höchsten Schaden pro Sekunde, besiegte Gegner und Wächter, erreichte Stufe, Plattform (iOS oder Web) und Spielversion. Der Server speichert dazu eine zufällige Spieler-ID, einen Prüfwert deines Zugangsschlüssels und den Zeitpunkt. Andere sehen deinen Namen und deine Werte in der Rangliste. Zweck: die Rangliste anzeigen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (die von dir gewünschte Teilnahme). Speicherdauer: bis du den Eintrag löschst; dann entfernt der Server Namen und alle Runs sofort.</p>
+<h3>Anonyme Meilenstein-Zählung (nur mit Einwilligung)</h3>
+<p>Nach deinem ersten Lauf fragt die App, ob sie anonym mitzählen darf. Nur wenn du „Mitzählen“ wählst (im Ergebnis oder in den Einstellungen unter „Anonym mitzählen“), meldet sie an unseren Server unter elemental.3d-voxelia.com, wenn du einen dieser Meilensteine zum ersten Mal erreichst: erster beendeter Lauf, erster Sieg, zehnter Lauf, erster Sieg auf den Spiegelterrassen, das Angebot der Vollversion gesehen oder angetippt, Shop oder Weg des Erwachens zum ersten Mal geöffnet, erster Kaufversuch, diese Installation hält einen Kauf. Zum Kauf wird nur gezählt, dass es ihn gibt, ohne Produkt, Preis, Zeitpunkt oder Transaktionsdaten. Beim Einschalten meldet die App einmalig auch die Meilensteine nach, die du bis dahin schon erreicht hast. Jede Meldung enthält nur den Meilenstein, die Spielversion und die Plattform (iOS oder Web), ohne Kennung, ohne Konto, ohne Geräte-ID und ohne Zeitpunkt vom Gerät. Der Server zählt daraus nur Tagessummen je Meilenstein, Version und Plattform; eine einzelne Meldung wird nicht gespeichert und mit nichts verknüpft. Zweck: sehen, wo das Spiel hängt, um es zu verbessern. Die Zahlen dienen nicht der Werbung und gehen an niemanden weiter. Auf deinem Gerät merkt sich die App deine Entscheidung und, solange du zustimmst, welche Meilensteine schon gemeldet sind oder noch warten. Rechtsgrundlage: deine Einwilligung nach § 25 Abs. 1 TDDDG und Art. 6 Abs. 1 lit. a DSGVO. Ohne Einwilligung sendet die App nichts davon. Du widerrufst jederzeit in den Einstellungen mit dem Schalter „Anonym mitzählen“: Die App sendet dann sofort nichts mehr und löscht die Liste der gemeldeten Meilensteine auf dem Gerät. Die Tagessummen enthalten keine personenbezogenen Daten und werden ohne feste Frist aufbewahrt.</p>
 <h3>Verbindungsdaten</h3>
-<p>Bei jeder Anfrage an den Ranglisten-Server verarbeitet dieser technisch bedingt deine IP-Adresse, um die Antwort zurückzuschicken und Missbrauch zu begrenzen (Anfragen pro Minute). Der Dienst selbst speichert die IP-Adresse nicht in seiner Datenbank. Der vorgeschaltete Webserver kann Zugriffe mit IP-Adresse, Zeitpunkt und Anfrage protokollieren; diese Protokolle dienen nur der Sicherheit und Fehlersuche und werden nicht mit deinem Namen verknüpft. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb).</p>
+<p>Bei jeder Anfrage an den Ranglisten-Server verarbeitet dieser technisch bedingt deine IP-Adresse, um die Antwort zurückzuschicken und Missbrauch zu begrenzen (Anfragen pro Minute). Gespeichert wird sie nicht: Der vorgeschaltete Webserver führt für diesen Dienst weder Zugriffs- noch Fehlerprotokoll, und der Dienst legt sie nicht in seiner Datenbank ab. Sie steht nur im Arbeitsspeicher der Drosseln von Webserver und Dienst, dort höchstens eine Stunde. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb).</p>
 
 <h2>Käufe</h2>
 <p>Die Vollversion, das Starterpaket, die Bündel und die Skins sind Einmalkäufe, die Apple über den App Store abwickelt. Wir erhalten keine Zahlungsdaten und betreiben dafür keinen eigenen Server: Die App fragt nur auf deinem Gerät bei Apple ab, welche Käufe zu deiner Apple-ID gehören. Für die Verarbeitung durch Apple gilt Apples Datenschutzrichtlinie.</p>
@@ -46,7 +54,7 @@
 <p>Der Ranglisten-Server läuft bei der IONOS SE in Deutschland, die die Daten in unserem Auftrag verarbeitet. Apple verarbeitet Käufe und iCloud-Daten in eigener Verantwortung; dabei können Daten in die USA übermittelt werden, abgesichert durch Apples Teilnahme am EU-U.S. Data Privacy Framework und Standardvertragsklauseln. Weitere Empfänger gibt es nicht.</p>
 
 <h2>Tracking und Werbung</h2>
-<p>Die App zeigt keine Werbung, nutzt keine Analyse- oder Tracking-Dienste und verfolgt dich nicht über Apps und Websites hinweg.</p>
+<p>Die App zeigt keine Werbung, bindet keine Analyse- oder Tracking-Dienste Dritter ein und verfolgt dich nicht über Apps und Websites hinweg. Die einzige Auswertung ist die anonyme Meilenstein-Zählung oben: nur mit deiner Einwilligung, ohne Kennung und auf unserem eigenen Server.</p>
 
 <h2>Deine Rechte</h2>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, eine erteilte Einwilligung jederzeit zu widerrufen. Du kannst dich ausserdem bei einer Datenschutz-Aufsichtsbehörde beschweren, etwa beim Landesbeauftragten für den Datenschutz Rheinland-Pfalz. Deinen Ranglisten-Eintrag löschst du in der App unter Rangliste → „Eintrag löschen“.</p>
@@ -61,13 +69,13 @@
 <section id="en">
 <h1>Privacy Policy</h1>
 <p><a href="android.html#en">For Android</a></p>
-<p class="muted">Last updated: 17 November 2026</p>
+<p class="muted">Last updated: 25 November 2026</p>
 
 <h2>Controller</h2>
 <p>Marc Hammerschmidt<br>Karolingerstraße 9a<br>55283 Nierstein<br>Germany<br>Email: <a href="mailto:support@3d-voxelia.com">support@3d-voxelia.com</a></p>
 
 <h2>Summary</h2>
-<p class="card">Elemental Survivors works without an account, without ads and without tracking. Your progress stays on your device and, if you use iCloud, in your iCloud. Only if you choose to join the Endless leaderboard does the app send a name you pick and the stats of your Endless runs to our leaderboard server. You can delete that entry in the app at any time.</p>
+<p class="card">Element Survivor: Wardens works without an account, without ads and without tracking. Your progress stays on your device and, if you use iCloud, in your iCloud. Only if you choose to join the Endless leaderboard does the app send a name you pick and the stats of your Endless runs to our leaderboard server. You can delete that entry in the app at any time. Only if you agree does the app also report the milestones you reach, with no identifier, to the same server; you can turn that off in Settings at any time.</p>
 
 <h2>Data the app processes</h2>
 <h3>Progress on your device</h3>
@@ -76,8 +84,10 @@
 <p>If your device is signed in to iCloud, the app keeps a copy of your progress in your iCloud storage so it comes back after switching devices or reinstalling. Apple runs this storage; we have no access to it. Turn it off in iPhone Settings → Apple Account → iCloud.</p>
 <h3>Endless leaderboard (optional)</h3>
 <p>Only once you enter a name in the leaderboard does the app send data to our server at elemental.3d-voxelia.com: the name you chose (3 to 20 characters; a made-up name is welcome) and, for each Endless run, the difficulty, chosen elements and path, time survived, damage, peak damage per second, enemies and guardians defeated, level reached, platform (iOS or web) and game version. The server also stores a random player ID, a hash of your access key and a timestamp. Others see your name and stats on the leaderboard. Purpose: showing the leaderboard. Legal basis: Art. 6(1)(b) GDPR (the participation you asked for). Retention: until you delete the entry; the server then removes your name and all runs at once.</p>
+<h3>Anonymous milestone counting (only with consent)</h3>
+<p>After your first run the app asks whether it may count anonymously. Only if you choose “Count me in” (on the result or in Settings under “Anonymous counting”) does it report to our server at elemental.3d-voxelia.com when you reach one of these milestones for the first time: first run finished, first win, tenth run, first win in the Mirror Terraces, the Full Game offer seen or tapped, the shop or the Path of Waking opened for the first time, a first purchase attempt, this installation holding a purchase. For purchases only the fact is counted, with no product, price, time or transaction data. When you switch it on, the app also reports once the milestones you have already reached. Each report holds only the milestone, the game version and the platform (iOS or web), with no identifier, no account, no device ID and no timestamp from the device. From these the server keeps only daily totals per milestone, version and platform; a single report is not stored and not linked to anything. Purpose: seeing where the game gets stuck, to improve it. The numbers are not used for advertising and are not passed on to anyone. On your device the app remembers your choice and, while you agree, which milestones have been reported or are still waiting. Legal basis: your consent under Section 25(1) TDDDG and Art. 6(1)(a) GDPR. Without consent the app sends none of this. You withdraw at any time in Settings with the “Anonymous counting” switch: the app stops sending at once and deletes the list of reported milestones from your device. The daily totals contain no personal data and are kept without a fixed deadline.</p>
 <h3>Connection data</h3>
-<p>For every request, the leaderboard server processes your IP address to send the answer back and to limit abuse (requests per minute). The service itself does not store IP addresses in its database. The web server in front of it may log requests with IP address, time and path; these logs serve security and troubleshooting only and are never linked to your name. Legal basis: Art. 6(1)(f) GDPR (secure operation).</p>
+<p>For every request, the leaderboard server processes your IP address to send the answer back and to limit abuse (requests per minute). It is not stored: the web server in front of it keeps neither an access log nor an error log for this service, and the service does not put it in its database. It is held only in the memory of the web server's and the service's rate limits, there for at most one hour. Legal basis: Art. 6(1)(f) GDPR (secure operation).</p>
 
 <h2>Purchases</h2>
 <p>The Full Game, the Starter Bundle, the bundles and the skins are one-time purchases handled by Apple through the App Store. We receive no payment details and run no server for this: the app only asks Apple, on your device, which purchases belong to your Apple ID. Apple's privacy policy applies to Apple's processing.</p>
@@ -86,7 +96,7 @@
 <p>The leaderboard server is hosted by IONOS SE in Germany, which processes the data on our behalf. Apple processes purchases and iCloud data under its own responsibility; data may be transferred to the USA, safeguarded by Apple's participation in the EU-U.S. Data Privacy Framework and standard contractual clauses. There are no other recipients.</p>
 
 <h2>Tracking and advertising</h2>
-<p>The app shows no ads, uses no analytics or tracking services and does not track you across apps and websites.</p>
+<p>The app shows no ads, includes no third-party analytics or tracking services and does not track you across apps and websites. The only analysis is the anonymous milestone counting above: only with your consent, with no identifier and on our own server.</p>
 
 <h2>Your rights</h2>
 <p>You have the right to access, rectify, erase, restrict and port your data, to object to processing, and to withdraw consent at any time. You may also lodge a complaint with a data protection supervisory authority. Delete your leaderboard entry in the app under Leaderboard → “Eintrag löschen”.</p>
